@@ -1,0 +1,148 @@
+import { Link } from "react-router-dom";
+import { ArrowRight, BarChart, FileArchive, Zap } from "lucide-react";
+import { FileUp, Settings, Download } from "lucide-react";
+import "../styles/homepage.css";
+
+
+const HomePage = () => {
+    return (
+        <div className="homepage-container">
+            {/* div for upper section */}
+            <div className="intro-section">
+                <h1>File Compression System</h1>
+                <p>Compress your files using Brotli and Zstandard compression algorithm.</p>
+                <Link to="/compress" className="button">
+                    <button className="button">
+                        Get Started 
+                        {/* <ArrowRight /> */}
+                    </button>
+                </Link>
+            </div>
+
+            {/* div for feature */}
+            <div className="feature-section">
+                <div className="feature-content">
+                    <h2>
+                        Key Features
+                    </h2>
+                    <div className="feature-grid">
+                        {/* first feature */}
+                        <div className="feature">
+                            <div className="icon">
+                                <FileArchive/>
+                            </div>
+                            <h3 className="h3">Brotli Compression</h3>
+                            <p className="paragraph">Utilize Google's Brotli compression algorithm.
+                            </p>
+                            <h3 className="h3">ZStandard Compression</h3>
+                            <p className="paragraph">
+                                Leverage Zstandard’s cutting-edge compression algorithm.
+                            </p>
+                        </div>
+
+                        {/* second feature */}
+                        <div className="feature">
+                            <div className="icon">
+                                <Zap/>
+                            </div>
+                            <h3 className="h3">Adjustable Levels</h3>
+                            <p className="paragraph">
+                                Fine-tune your compression with adjustable compression levels
+                                from 1 (fastest) to 11 (maximum compression).
+                            </p>
+                            <p className="paragraph">
+                                Fine-tune your compression with Zstandard’s adjustable levels,
+                                offering a balance between speed and maximum efficiency from
+                                level 1 to 22.
+                            </p>
+                        </div>
+
+                        {/* third feature */}
+                        <div className="feature">
+                            <div className="icon">
+                                <BarChart/>
+                            </div>
+                            <h3 className="h3">Detailed Analytics</h3>
+                            <p className="paragraph">
+                                View comprehensive statistics about your compressed files,
+                                including size reduction and compression time.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            {/* div for steps */}
+            <div className="steps-outer-cont">
+
+                <div className="steps-container">
+                    <div>
+                        <h2 className="h2">How It Works</h2>
+                        <p className="paragraph-center">Compress files using either Brotli or Zstandard algortihm</p>
+                    </div>
+
+                    <div className="steps-section">
+
+                        <div className="steps">
+                            <div className="icon-steps-cont">
+                                <FileUp className="icon-steps"/>
+                            </div>
+                            <h3>1. Upload File</h3>
+                            <p>Upload supported file you want to compress</p>
+                        </div>
+
+                        {/* Arrow */}
+                        <div style={{ display: "none" }}>
+                            <ArrowRight style={{ height: "1.5rem", width: "1.5rem", color: "#ffffffff" }} />
+                        </div>
+                        <div style={{ display: "block", marginTop: "0.5rem", marginBottom: "0.5rem" }}>
+                            <ArrowRight style={{ height: "1.5rem", width: "1.5rem", color: "#ffffffff"}} />
+                        </div>
+
+                        <div className="steps">
+                            <div className="icon-steps-cont">
+                                <Settings className="icon-steps"/>
+                            </div>
+                            <h3>2. Adjust Settings</h3>
+                            <p>Select the desired compression setting.</p>
+                        </div>
+
+                        {/* Arrow */}
+                        <div style={{ display: "none" }}>
+                            <ArrowRight style={{ height: "1.5rem", width: "1.5rem", color: "#ffffffff" }} />
+                        </div>
+                        <div style={{ display: "block", marginTop: "0.5rem", marginBottom: "0.5rem" }}>
+                            <ArrowRight style={{ height: "1.5rem", width: "1.5rem", color: "#ffffffff"}} />
+                        </div>
+
+
+                        <div className="steps">
+                            <div className="icon-steps-cont">
+                                <Download className="icon-steps"/>
+                            </div>
+                            <h3>3. Download</h3>
+                            <p>Get your compressed file and view analytics.</p>
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <Link to="/compress">
+                            <button className="button-try">
+                                Try It Now
+                                {/* <ArrowRight/> */}
+                            </button>
+                        </Link>
+                    </div>
+    
+                </div>
+                
+            </div>
+        </div>
+
+
+    )
+}
+
+export default HomePage;

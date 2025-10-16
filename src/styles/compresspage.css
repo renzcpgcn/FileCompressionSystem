@@ -1,0 +1,41 @@
+.compresspage-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* justify-content: center; */
+  /* gap: 2rem; */
+  /* padding: 2rem; */
+  background-image: linear-gradient(to bottom, #f9fafb, black);
+  width: 100vw;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.header {
+    width: 100%;
+    background-color: white;
+}
+
+.title {
+  font-size:small;
+  margin-left: 20px;
+  color: black;
+}
+
+.test-mode-select {
+  font-size: .875rem;
+  margin-top: 10px;
+  margin-bottom: 5px;;
+  background-color: #000000;
+  border: transparent;
+  border-radius: 0.5rem;
+  height: 2rem;
+}
+
+.trials-input {
+  color: #000000;
+  /* background-color: pink; */
+}
+/* .components-cont {
+
+} */

@@ -1,0 +1,13 @@
+{
+    "manifest_version": 3,
+    "name": "File Compressor",
+    "version": "1.0",
+    "description": "A web application for compressing files using various algorithms.",
+    "action": {
+        "default_popup": "index.html"
+    },
+
+    "permissions": [
+        "storage"
+    ]
+}

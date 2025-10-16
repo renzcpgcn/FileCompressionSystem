@@ -1,0 +1,126 @@
+.cards-div {
+    margin-top: 50px;
+    /* width: 100%; */
+    /* align-items: center;
+    display: flex;
+    flex-direction: column; */
+}
+
+
+.card {
+    background-color: white;
+    border-radius: 0.75rem;
+    margin-bottom: 20px;
+    /* width: 75rem; */
+    width: 100%;
+}
+
+.card-header {
+    border: red;
+}
+
+.card-title {
+    color: rgb(0, 0, 0);
+    border: pink;
+    font-size: 20px;
+}
+
+
+h3 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+h4 {
+    font-weight: semi-bold;
+    color: black;
+}
+
+.p {
+    margin-top: 0;
+    color: black;
+}
+
+.upload-part {
+  background-color: #ffffff; /* light blue */
+  /* border: 2px dashed #dddddd;  */
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.settings-part {
+  background-color: #f9fafb; /* light gray */
+  border-radius: 12px;
+  display: flex;
+  /* padding: 24px; */
+  color: #333;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.result-container {
+  border-radius: 0.75rem;
+  background-color: rgb(246, 246, 246);
+}
+
+.side-by-side-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.result-card {
+  background-color: #ffffff; /* white */
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  padding: 32px;
+  color: #333;
+  /* height: 100%; */
+  /* display: flex;
+  flex-direction: column; */
+}
+
+.results-part {
+  /* display: flex;
+  flex-direction: column; */
+
+  /* flex: 1; */
+  display: grid;
+  grid-column: 2;
+  background-color: #f9fafb;
+  /* background: linear-gradient(135deg, #ffecd2, #fcb69f); */
+  border-radius: 12px;
+  padding: 32px;
+  color: #333;
+  border-color: black;
+}
+
+.dark-part {
+  background-color: #1f1f1f;
+  color: white;
+  border: 1px solid #333;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+
+@media (max-width: 768px) {
+  .side-by-side-grid {
+    grid-template-columns: 1fr; /* Stack on small screens */
+  }
+
+  .card {
+    width: 100%;
+  }
+
+  .result-card,
+  .results-part,
+  .upload-part,
+  .settings-part {
+    padding: 16px; /* Reduce padding for better fit */
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+}
