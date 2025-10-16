@@ -1,6 +1,6 @@
 .cards-div {
     margin-top: 50px;
-    /* width: 100%; */
+    width: 75%;
     /* align-items: center;
     display: flex;
     flex-direction: column; */
@@ -83,7 +83,7 @@ h4 {
 .results-part {
   /* display: flex;
   flex-direction: column; */
-
+  
   /* flex: 1; */
   display: grid;
   grid-column: 2;

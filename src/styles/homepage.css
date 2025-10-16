@@ -37,6 +37,7 @@
   color: black;
   /* margin-left: auto; */
   /* background-color: blue; */
+  
 }
 
 .feature-content {
@@ -194,4 +195,79 @@
   text-align: left;
   color: rgb(0, 0, 0);
   margin-left: 30px;
+}
+
+
+
+
+
+
+/* 📱 Mobile & Small Tablets (up to 768px) */
+@media (max-width: 768px) {
+
+  .homepage-container {
+    padding: 1rem;
+    width: 100%;
+  }
+
+  .intro-section {
+    padding: 2rem 1rem;
+    font-size: 1rem;
+  }
+
+  .feature-section {
+    padding: 2rem 1rem;
+    font-size: 1rem;
+  }
+
+  /* Make the feature grid single-column */
+  .feature-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .feature {
+    padding: 1rem;
+  }
+
+  /* Stack steps vertically */
+  .steps-section {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .steps {
+    width: 100%;
+  }
+
+  /* Reduce icon spacing */
+  .icon {
+    margin-left: 0;
+    margin-top: 1rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .paragraph,
+  .h3 {
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .paragraph-center {
+    margin-left: 0;
+    text-align: center;
+  }
+}
+
+/* 💻 Medium screens (like tablets, up to 1024px) */
+@media (max-width: 1024px) {
+
+  .feature-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 columns on tablets */
+  }
+
+  .steps-section {
+    flex-direction: column;
+  }
 }
