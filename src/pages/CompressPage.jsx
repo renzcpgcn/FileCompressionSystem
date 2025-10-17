@@ -440,7 +440,7 @@ const CompressPage = () => {
             <header className="header">
                 <div className="title-cont">
                     <div className="title">
-                        <h1>File Compression App</h1>
+                        <h1>File Compression System</h1>
                     </div>
                 </div>
             </header>

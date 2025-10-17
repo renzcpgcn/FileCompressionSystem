@@ -20,8 +20,13 @@ td, th{
   border: 1px solid #000000;
   /* padding: 8px; */
   text-align: center;
-  word-wrap: break-word;      /* ✅ breaks long text gracefully */
-  white-space: normal; 
+  /* word-wrap: break-word;      /* ✅ breaks long text gracefully */
+  /* white-space: normal;  */ 
+
+  /* white-space: nowrap;        */
+  overflow: hidden;         
+  /* text-overflow: ellipsis; */
+  font-size: clamp(0.75rem, 1vw, .5rem)
 }
 
 .icon-wrapper {
