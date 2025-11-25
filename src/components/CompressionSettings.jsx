@@ -3,39 +3,33 @@ import React from "react";
 
 const CompressionSettings = ({
   file,
-  
-  // compressionLevel = 1,
-  // onCompressionLevelChange = () => {},
-  brotliLevel = 6,
-  zstdLevel = 10,
+  brotliLevel = 1,
+  algorithm = "brotli",
+  parallelCompression = false,
+  isProcessing = false,
+  zstdLevel = 1,
   onBrotliLevelChange = () => {},
   onZstdLevelChange = () => {},
-
-  algorithm = "brotli",
   onAlgorithmChange = () => {},
-  parallelCompression = false,
   onParallelCompressionChange = () => {},
-
-
   onCompress = () => {},
-  isProcessing = false,
+  
 }) => {
 
   const activeLevel = algorithm === "brotli" ? brotliLevel : zstdLevel;
   const setActiveLevel = algorithm === "brotli" ? onBrotliLevelChange : onZstdLevelChange;
   const maxLevel = algorithm === "brotli" ? 11 : 22;
 
-  // const maxLevel = algorithm === "brotli" ? 11 : 22;
 
   return (
     <div className="compression-container">
-      {/* ===== Algorithm Buttons ===== */}
+      {/* Algorithm Buttons  */}
       <h3 className="compression-header">Compression Algorithm </h3>
       <div className="algo-btns">
         <button
           type="button"
           className={`algo-btn ${
-            algorithm === "brotli" && !parallelCompression
+            algorithm === "brotli" || parallelCompression
               ? "active"
               : "inactive"
           }`}
@@ -50,7 +44,7 @@ const CompressionSettings = ({
         <button
           type="button"
           className={`algo-btn ${
-            algorithm === "zstd" && !parallelCompression
+            algorithm === "zstd" || parallelCompression
               ? "active"
               : "inactive"
           }`}
@@ -63,30 +57,41 @@ const CompressionSettings = ({
         </button>
       </div>
 
-      {/* ===== Parallel Compression Toggle ===== */}
-      <div className="toggle-container">
-        <div className="toggle-text">
-          <span className="toggle-title">Parallel Compression</span>
-          <span className="toggle-desc">
-            Compress using both algorithms
-          </span>
+      {/*Both Algorithms Compression Toggle */}
+        <div className="toggle-container">
+          <div className="toggle-text">
+            <span className="toggle-title">Run Both Algorithm</span>
+            <span className="toggle-desc">
+              Compress using both algorithms
+            </span>
+          </div>
+
+          <label className="switch">
+            <input
+              type="checkbox"
+              checked={parallelCompression}
+              onChange={(e) => onParallelCompressionChange(e.target.checked)}
+            />
+            <span className="slider"></span>
+            <span className="slider-circle"></span>
+          </label>
         </div>
+      {/* )} */}
 
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={parallelCompression}
-            onChange={(e) => onParallelCompressionChange(e.target.checked)}
-          />
-          <span className="slider"></span>
-          <span className="slider-circle"></span>
-        </label>
-      </div>
-
-      {/* ===== Compression Level (hidden if parallel) ===== */}
+      {/*Compression Level (hidden if both algorithm are selected)*/}
       {!parallelCompression && (
         <>
-          <h3 className="compression-header">Compression Level</h3>
+          <h3 className="compression-header">Compression Level
+          {algorithm === "brotli" ? (
+            <h3 className="compression-header">
+              Brotli: 1 - 11
+            </h3>
+          ) : (
+            <h3 className="compression-header">
+              Zstandard: 1 - 22
+            </h3>
+          )
+          }</h3>
 
           {/* Slider */}
           <div className="range-container">
@@ -100,124 +105,15 @@ const CompressionSettings = ({
               type="range"
               min={1}
               max={maxLevel}
-              // value={compressionLevel}
               value={activeLevel}
               onChange={(e) =>
-                // onCompressionLevelChange(parseInt(e.target.value))
                 setActiveLevel(parseInt(e.target.value))
               }
               className="range-input"
+              style={{
+                background: `linear-gradient(to right, #000 ${((activeLevel - 1) / (maxLevel - 1)) * 100}%, #d9d9d9 0%)`
+              }}
             />
-          </div>
-
-          {/* Preset Buttons */}
-          <div className="preset-btns">
-            <button
-              type="button"
-              className={`preset-btn ${
-                // compressionLevel === 1 ? "active" : "inactive"
-                activeLevel === 1 ? "active" : "inactive"
-              }`}
-              // onClick={() => onCompressionLevelChange(1)}
-              onClick={() => setActiveLevel(1)}
-            >
-              Fast (1)
-            </button>
-
-            {algorithm === "brotli" ? (
-              <>
-                <button
-                  type="button"
-                  className={`preset-btn ${
-                    // compressionLevel === 6 ? "active" : "inactive"
-                    activeLevel === 6 ? "active" : "inactive"
-                  }`}
-                  // onClick={() => onCompressionLevelChange(6)}
-                  onClick={() => setActiveLevel(6)}
-                >
-                  Balanced (6)
-                </button>
-                <button
-                  type="button"
-                  className={`preset-btn ${
-                    // compressionLevel === 11 ? "active" : "inactive"
-                    activeLevel === 11 ? "active" : "inactive"
-                  }`}
-                  // onClick={() => onCompressionLevelChange(11)}
-                  onClick={() => setActiveLevel(11)}
-                >
-                  Maximum (11)
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className={`preset-btn ${
-                    // compressionLevel === 10 ? "active" : "inactive"
-                    activeLevel === 10 ? "active" : "inactive"
-                  }`}
-                  // onClick={() => onCompressionLevelChange(10)}
-                  onClick={() => setActiveLevel(10)}
-                >
-                  Balanced (10)
-                </button>
-                <button
-                  type="button"
-                  className={`preset-btn ${
-                    // compressionLevel === 22 ? "active" : "inactive"
-                    activeLevel === 22 ? "active" : "inactive"
-                  }`}
-                  // onClick={() => onCompressionLevelChange(22)}
-                  onClick={() => setActiveLevel(22)}
-                >
-                  Maximum (22)
-                </button>
-              </>
-            )}
-          </div>
-
-          {/* Description */}
-          <div className="compression-desc">
-            {algorithm === "brotli" ? (
-              <>
-                {activeLevel <= 3 && (
-                  <p>
-                    Faster Brotli compression with moderate file size reduction.
-                  </p>
-                )}
-                {activeLevel > 3 && activeLevel <= 8 && (
-                  <p>
-                    Balanced Brotli approach between speed and compression ratio.
-                  </p>
-                )}
-                {activeLevel > 8 && (
-                  <p>
-                    Maximum Brotli compression with slower processing time.
-                  </p>
-                )}
-              </>
-            ) : (
-              <>
-                {activeLevel <= 5 && (
-                  <p>
-                    Faster Zstandard compression with moderate file size
-                    reduction.
-                  </p>
-                )}
-                {activeLevel > 5 && activeLevel <= 15 && (
-                  <p>
-                    Balanced Zstandard approach between speed and compression
-                    ratio.
-                  </p>
-                )}
-                {activeLevel > 15 && (
-                  <p>
-                    Maximum Zstandard compression with slower processing time.
-                  </p>
-                )}
-              </>
-            )}
           </div>
         </>
       )}

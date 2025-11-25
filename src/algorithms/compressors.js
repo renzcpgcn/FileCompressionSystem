@@ -1,4 +1,4 @@
-import { HuffmanNode, buildHuffmanTree, buildCodeMap, bitStringToUint8Array, serializeTree } from "./compressorsUtils";
+import { HuffmanNode, buildHuffmanTree, buildCodeMap, bitStringToUint8Array, serializeTree, findLZ77Matches } from "./compressorsUtils";
 import { computeSHA256Hash } from './hashUtils';
 // Static dictionary (simplified)
 const staticDict = new Map([
@@ -38,7 +38,7 @@ function chunkData(data, chunkSize = 1024) {
   return chunks;
 }
 
-export async function compressBrotliEnhanced(file, compressionLevel = 1) {
+export async function compressBrotli(file, compressionLevel = 1) {
   const startTime = performance.now();
   const buffer = await file.arrayBuffer();
   const originalHash = await computeSHA256Hash(buffer);
@@ -80,12 +80,19 @@ export async function compressBrotliEnhanced(file, compressionLevel = 1) {
   const downloadUrl = URL.createObjectURL(blob);
   const endTime = performance.now();
 
+  const durationSec = (endTime - startTime) / 1000;
+  const compressionSpeed = (file.size / 1024 / 1024) / durationSec;
+
+
+
   return {
     originalSize: file.size,
     compressedSize: combined.length,
     compressionRatio: combined.length / file.size,
     memoryUsageBytes: file.size + combined.length,
-    compressionTime: (endTime - startTime) / 1000,
+    // compressionTime: (endTime - startTime) / 1000,
+    compressionTime: durationSec,
+    compressionSpeed,
     originalHash,
     blob,
     downloadUrl,
@@ -122,7 +129,7 @@ function zstdTokenize(data, windowSize = 128) {
   return tokens;
 }
 
-export async function compressZstdEnhanced(file, compressionLevel = 1) {
+export async function compressZstd(file, compressionLevel = 1) {
   const startTime = performance.now();
   const buffer = await file.arrayBuffer();
   const originalHash = await computeSHA256Hash(buffer);
@@ -157,12 +164,17 @@ export async function compressZstdEnhanced(file, compressionLevel = 1) {
   const downloadUrl = URL.createObjectURL(blob);
   const endTime = performance.now();
 
+  const durationSec = (endTime - startTime) / 1000;
+  const compressionSpeed = (file.size / 1024 / 1024) / durationSec;
+
   return {
     originalSize: file.size,
     compressedSize: combined.length,
     compressionRatio: combined.length / file.size,
     memoryUsageBytes: file.size + combined.length,
-    compressionTime: (endTime - startTime) / 1000,
+    // compressionTime: (endTime - startTime) / 1000,
+    compressionTime: durationSec,
+    compressionSpeed,
     originalHash,
     blob,
     downloadUrl,

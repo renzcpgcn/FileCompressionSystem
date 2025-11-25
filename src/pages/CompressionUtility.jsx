@@ -8,10 +8,6 @@ import FileUpload from "../components/FileUpload"
 import CompressionSettings from "../components/CompressionSettings"
 import CompressionResult from "../components/CompressionResult"
 
-// import { compressWithBrotliLike, compressWithLZW } from "../algorithms/compressors";
-// import { decompressBrotliLike, decompressLZW } from "../algorithms/decompressors";
-
-
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "../components/ui/card";
 import { ImageUpscaleIcon } from "lucide-react";
 
@@ -98,10 +94,10 @@ const CompressionUtility = () => {
         const end = performance.now();
         const elapsed = end - start;
 
-        // ---- Simulated memory usage (placeholder) ----
+        // Memory usage
         const memoryUsage = (result.compressedSize / 1024).toFixed(2) + " KB";
 
-        // ---- Decompression step ----
+        // Decompression step
         const downloadResponse = await fetch(result.downloadUrl);
         const compressedBlob = await downloadResponse.blob();
 
@@ -115,7 +111,7 @@ const CompressionUtility = () => {
         const decEnd = performance.now();
         const decElapsed = decEnd - decStart;
 
-        // ---- Log entry ----
+        // Log entry
         const logEntry = {
         algorithm: algo,
         inputFile: file.name,
@@ -151,7 +147,7 @@ const CompressionUtility = () => {
                 compressWithBrotliLike(file, compressionLevel),
                 compressWithLZW(file, compressionLevel),
             ]);
-            // push both to logs
+            // Push both to logs
             setCompressionLogs([
                 { algorithm: "BrotliLike", ...brotliResult },
                 { algorithm: "LZW", ...lzwResult },
@@ -315,6 +311,7 @@ const CompressionUtility = () => {
         }
     };
 
+    // Cleanup preview URLs on unmount
     useEffect(() => {
         return () => {
         if (brotliPreviewUrl && !brotliPreviewUrl.startsWith("data:")) {
@@ -328,7 +325,6 @@ const CompressionUtility = () => {
 
 
 
-    
     return (
         <div className="compresspage-container">
             <header className="header">
@@ -373,67 +369,6 @@ const CompressionUtility = () => {
                         </CardContent>
                     </Card>
                 )}
-
-                {/* {compressionCompleted && (
-                    <Card className="results-part">
-                        <CardHeader className="card-header">
-                            <CardTitle className="card-title">Compression Results</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            {(parallelCompression || algorithm === "brotli") && (
-                                <CompressionResult
-                                originalFile={file || undefined}
-                                brotliStats={{
-                                    originalSize: brotliStats.originalSize,
-                                    compressedSize: brotliStats.compressedSize,
-                                    compressionRatio: brotliStats.compressionRatio,
-                                    compressionTime: brotliStats.compressionTime,
-                                }}
-                                isLoading={isProcessing}
-
-                                onDownload={handleDownload}
-                                onDecompress={() => handleDecompress("brotli")}
-
-                                hasDecompression={!!brotliDecompressedUrl}
-                                compressionLevel={compressionLevel}
-                                algorithm="brotli"
-                                brotliPreviewUrl={brotliPreviewUrl}
-                                brotliDecompressionStats={brotliDecompressionStats}
-                                parallelCompression={parallelCompression}
-                                compressionLogs={compressionLogs}
-                                handleDownloadLogs={handleDownloadLogs}
-                                />
-                            )}
-
-                            {(parallelCompression || algorithm === "zstd") && (
-                                <CompressionResult
-                                originalFile={file || undefined}
-                                zstdStats={{
-                                    originalSize: zstdStats.originalSize,
-                                    compressedSize: zstdStats.compressedSize,
-                                    compressionRatio: zstdStats.compressionRatio,
-                                    compressionTime: zstdStats.compressionTime,
-                                }}
-                                isLoading={isProcessing}
-
-                                onDownload={handleDownload}
-                                onDecompress={() => handleDecompress("zstd")}
-
-                                hasDecompression={!!zstdDecompressedUrl}
-                                compressionLevel={compressionLevel}
-                                algorithm="zstd"
-                                zstdPreviewUrl={zstdPreviewUrl}
-                                zstdDecompressionStats={zstdDecompressionStats}
-                                parallelCompression={parallelCompression}
-                                compressionLogs={compressionLogs}
-                                handleDownloadLogs={handleDownloadLogs}
-                                />
-                            )}
-                        </CardContent>
-                        
-
-                    </Card>
-                )} */}
 
                 {compressionCompleted && (
                     <Card className="results-part">
@@ -480,74 +415,5 @@ const CompressionUtility = () => {
     );
 };
 
-
-
-// const CompressPage = () => {
-
-//     const [compressionLevel, setCompressionLevel] = useState(1);
-//     const [algorithm, setAlgorithm] = useState("brotli");
-//     const [parallelCompression, setParallelCompression] = useState(false);
-
-
-
-//     return (
-//         <div className="compresspage-container">
-//             <header className="header">
-//                 <div className="title-cont">
-//                     <div className="title">
-//                         <h1>File Compression App</h1>
-//                     </div>
-//                 </div>
-//             </header>
-//             <div className="cards-div">
-
-//                 <Card className="card">
-//                     <CardHeader className="card-header">
-//                         <CardTitle className="card-title">File Compression</CardTitle>
-//                         <p className="p">
-//                         Upload a file to compress using Brotli or Zstandard
-//                             algorithms
-//                         </p>
-//                     </CardHeader>
-//                     <CardContent className="upload-part">
-//                         <FileUpload/>
-//                     </CardContent>
-//                 </Card>
-
-//                 <Card className="card">
-//                     <CardHeader className="card-header">  
-//                         <CardTitle className="card-title">Compression Settings</CardTitle>
-//                     </CardHeader>
-//                     <CardContent className="settings-part">
-//                         <CompressionSettings
-//                         compressionLevel={compressionLevel}
-//                         onCompressionLevelChange={setCompressionLevel}
-//                         algorithm={algorithm}
-//                         onAlgorithmChange={setAlgorithm}
-//                         parallelCompression={parallelCompression}
-//                         onParallelCompressionChange={setParallelCompression}
-//                         />
-//                     </CardContent>
-                    
-//                 </Card>
-
-//                 <Card className="card">
-//                     <CardHeader className="card-header">
-//                         <CardTitle className="card-title">Compression Results</CardTitle>
-//                     </CardHeader>
-//                     <CardContent className="results-part">
-//                         <CompressionResult/>
-//                     </CardContent>
-//                 </Card>
-
-//             </div>
-            
-
-
-
-
-//         </div>
-//     );
-// }
 
 export default CompressionUtility;

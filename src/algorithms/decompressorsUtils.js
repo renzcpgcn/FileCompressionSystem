@@ -72,19 +72,98 @@ export function reconstructBrotliTokens(tokens) {
   return new Uint8Array([...result].map(c => c.charCodeAt(0)));
 }
 
-// Reconstruct original data from Zstandard-style tokens
+// Reconstruct original data from Zstandard-style tokens (OG)
+// export function reconstructZstdTokens(tokens) {
+//   const output = [];
+//   for (const token of tokens) {
+//     if (token.startsWith("L:")) {
+//       output.push(parseInt(token.slice(2)));
+//     } else if (token.startsWith("M:")) {
+//       const [_, length, offset] = token.split(":").map(Number);
+//       const start = output.length - offset;
+//       for (let i = 0; i < length; i++) {
+//         output.push(output[start + i]);
+//       }
+//     }
+//   }
+//   return new Uint8Array(output);
+// }
+
 export function reconstructZstdTokens(tokens) {
   const output = [];
   for (const token of tokens) {
     if (token.startsWith("L:")) {
-      output.push(parseInt(token.slice(2)));
-    } else if (token.startsWith("M:")) {
-      const [_, length, offset] = token.split(":").map(Number);
-      const start = output.length - offset;
-      for (let i = 0; i < length; i++) {
-        output.push(output[start + i]);
+      const val = parseInt(token.slice(2));
+      if (!isNaN(val)) {
+        output.push(val);
+      } else {
+        console.warn("Invalid literal token:", token);
       }
+    } else if (token.startsWith("M:")) {
+      const parts = token.split(":");
+      if (parts.length === 3) {
+        const length = parseInt(parts[1]);
+        const offset = parseInt(parts[2]);
+        const start = output.length - offset;
+        if (!isNaN(length) && !isNaN(offset) && start >= 0) {
+          for (let i = 0; i < length; i++) {
+            output.push(output[start + i]);
+          }
+        } else {
+          console.warn("Invalid match token:", token);
+        }
+      } else {
+        console.warn("Malformed match token:", token);
+      }
+    } else {
+      console.warn("Unknown token format:", token);
     }
   }
   return new Uint8Array(output);
 }
+
+
+// additional utility for FSE decoding
+// export function decodeFSEData(bitStr, codeMap) {
+//   const reverseMap = new Map();
+//   for (const [token, code] of codeMap.entries()) {
+//     reverseMap.set(code, token);
+//   }
+
+//   const tokens = [];
+//   let pos = 0;
+//   while (pos < bitStr.length) {
+//     const chunk = bitStr.slice(pos, pos + 3); // assuming 3-bit codes
+//     const token = reverseMap.get(chunk);
+//     if (token) tokens.push(token);
+//     pos += 3;
+//   }
+
+//   return tokens;
+// }
+
+export function decodeFSE(bitStr, reverseMap) {
+  const maxLen = Math.max(...[...reverseMap.keys()].map(k => k.length));
+  const tokens = [];
+  let pos = 0;
+
+  while (pos < bitStr.length) {
+    let matched = false;
+    for (let len = 1; len <= maxLen; len++) {
+      const chunk = bitStr.slice(pos, pos + len);
+      if (reverseMap.has(chunk)) {
+        tokens.push(reverseMap.get(chunk));
+        pos += len;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      console.warn("Unmatched bit chunk at position", pos, ":", bitStr.slice(pos, pos + maxLen));
+      break;
+    }
+  }
+
+  return tokens;
+}
+

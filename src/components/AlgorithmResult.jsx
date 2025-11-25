@@ -8,10 +8,9 @@ const AlgorithmResult = ({
     originalSize = 0,
     compressedSize = 0,
     compressionRatio = 0,
-    // sizeReduction = 0,
-    compressionTime = 0,
+    compressionSpeed = 0,
     memoryUsageBytes = 0,
-    decompressionSpeed = null,
+    decompressionSpeed = 0,
     compressionLevel = 0,
     onDownload = () => {},
     onDecompress = () => {},
@@ -21,14 +20,24 @@ const AlgorithmResult = ({
     parallelCompression = false,
 
     hashMatch = null,
+    matchPercentage = null,
 }) => {
 
-    const formatSize = (size) => {
-        if (size < 1024) return `${size} B`;
-        if (size < 1024 * 1024) return `${(size / 1024).toFixed(2)} KB`;
-        return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+    // Function to format bytes into human-readable format
+    const formatSize = (bytes) => {
+        const units = ["B", "KB", "MB", "GB", "TB"];
+        let size = bytes;
+        let unitIndex = 0;
+        
+        while (size >= 1000 && unitIndex < units.length - 1) {
+            size /= 1000;
+            unitIndex++;
+        }
+
+        return `${size.toFixed(1)} ${units[unitIndex]}`;
     };
 
+    
     return (
         <Card className="algoResult-card">
             <CardHeader className="algoResult-header">
@@ -46,11 +55,17 @@ const AlgorithmResult = ({
                     <span className="compression-ratio-label">Compression Ratio </span>
                     <span className="compression-ratio-value" style={{fontWeight: 'bold'}}>
                         {originalSize > 0 && compressedSize > 0
-                            ? ((compressedSize / originalSize) * 100).toFixed(2) + '%'
-                            : 'N/A'}
+                        ? `${(compressionRatio).toFixed(4)} or ${((compressionRatio) * 100).toFixed(2)}%`
+                        : 'N/A'}
                     </span>
                 </div>
 
+                <div className="compression-level-box">
+                    Reduction <span style={{fontWeight: 'bold'}}>
+                        {compressionRatio ? ((1 - compressionRatio)*100).toFixed(2) + "%" : "N/A"}</span>
+                </div>
+
+                           
                 {compressedSize > 0 && originalSize > 0 && (
                 <div className="size-comparison-chart">
                     <h4 className="size-comparison-title">Size Comparison</h4>
@@ -81,37 +96,15 @@ const AlgorithmResult = ({
                 )}
 
 
-                {/* <div className="size-card">
-                    <div className="size">
-                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                            <FileText size={16} />
-                            <span>Original</span>
-                        </div>
-                        <p>{formatSize(originalSize)}</p>
-                    </div>
-                    <div className="size">
-                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                            <FileText size={16} />
-                            <span>Compressed</span>
-                        </div>
-                        <p>{formatSize(compressedSize)}</p>
-                    </div>
-                </div> */}
-
-                {/* <div>
-                    <div>
-                        <ArrowDown size={16} />
-                        <span>Size Reduction</span>
-                    </div>
-                    <span>{sizeReduction}%</span>
-                </div> */}
 
                 <div className="time">
                     <div>
                         <Clock size={16} />
                         <span> Compression Speed</span>
                     </div>
-                    <span style={{fontWeight: 'bold'}}>{compressionTime ? (compressionTime/ 1000).toFixed(2) + "s" : "N/A" }</span>
+                    <span style={{fontWeight: 'bold'}}>
+                        {compressionSpeed ? compressionSpeed.toFixed(2) + " MB/s" : "N/A" }
+                    </span>
                 </div>
 
                 <div className="memory-usage-box">
@@ -132,46 +125,30 @@ const AlgorithmResult = ({
                             <Clock size={16} />
                             <span className="text-sm text-gray-500"> Decompression Speed</span>
                         </div>
-                        <span className="text-sm font-bold" style={{fontWeight: 'bold'}}>{decompressionSpeed ? `${(decompressionSpeed/1000).toFixed(2)} s` : "N/A"}</span>
+                        <span className="text-sm font-bold" style={{fontWeight: 'bold'}}>
+                            {decompressionSpeed ? decompressionSpeed.toFixed(2) + " MB/s" : "N/A"}
+                        </span>
                     </div>
                 )}
 
                 <div className="hash-box">
-                    {hashMatch === true ? (
-                        <div className="hash-match match" style={{ fontWeight: 'bold' }}>
-                        Success: Decompressed file matches original.
-                        </div>
-                    ) : hashMatch === false ? (
-                        <div className="hash-match mismatch" style={{ fontWeight: 'bold' }}>
-                        Warning: Decompressed file does not match original!
+                    {matchPercentage !== null && matchPercentage !== undefined ? (
+                        <div className="match-percentage" style={{ fontSize: 14, color: '#000000ff', fontWeight: 'bold' }}>
+                        Successfully Decompresed! Match Accuracy: {matchPercentage}%
                         </div>
                     ) : (
                         <div>
                         <span style={{ fontStyle: 'italic', color: '#555' }}>
-                            No original hash provided for verification.
+                            Match percentage not available.
                         </span>
                         </div>
                     )}
                 </div>
 
-                {/* <div className="hash-box">
-                    {hashMatch ? (
-                        <div className={`hash-match ${hashMatch ? 'match' : 'mismatch'}`} style={{fontWeight: 'bold'}}>
-                            {hashMatch ? 'Success: Decompressed file matches original.' : 'Warning: Decompressed file does not match original!'}
-                        </div>
-                    ) : (
-                        <div>
-                            <span style={{fontStyle: 'italic', color: '#555'}}>No original hash provided for verification.</span>
-                        </div>
-                    )}
-                </div> */}
 
                 <div className="buttons">
                     <button className="download-button" onClick={onDownload}>
-                        {/* <div style={{ alignItems: 'center'}}>
-                            <FileArchive size={16} />
-                        </div> */}
-                            Download Compressed File
+                        Download Compressed File
                     </button>
                     <button className="download-button" style={{backgroundColor: '#0f4dca', color: '#fff'}} onClick={onDecompress}>
                         Decompress
@@ -181,17 +158,6 @@ const AlgorithmResult = ({
                     </button>
                 </div>
 
-                
-
-                {/* {imagePreview && (
-                    <div>
-                        <p>Image Preview</p>
-                        <div>
-                            <img src={imagePreview} alt="Compressed Preview" />
-                        </div>
-                    </div>
-                )} */}
-                
 
 
             </CardContent>

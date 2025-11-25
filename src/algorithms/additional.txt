@@ -1,0 +1,73 @@
+🧩 General Improvements (Both Algorithms)
+[ ] Add decompression logic to validate reversibility and support full round-trip testing.
+
+[ ] Include error handling for edge cases (e.g., empty files, unsupported formats, dictionary misses).
+
+[ ] Log or export intermediate metrics (e.g., token counts, match lengths, dictionary hits) for deeper analysis.
+
+[ ] Normalize token formats (e.g., consistent prefixing like L: and M:) to simplify parsing and visualization.
+
+[ ] Add unit tests for tokenization, encoding, and output validation to ensure correctness across file types.
+
+🧠 Brotli-Inspired Algorithm
+✅ Already Present
+Static dictionary matching
+
+LZ77-style tokenization
+
+Huffman coding
+
+Meta-block segmentation
+
+Bitstream construction
+
+Tree serialization
+
+🔧 Suggested Additions
+[ ] Context modeling for literals (simulate probability-based Huffman coding).
+
+[ ] Compression level tuning that affects dictionary depth and LZ77 aggressiveness.
+
+[ ] Support for dictionary transformations (e.g., case changes, suffixes) to mimic Brotli’s flexibility.
+
+[ ] Decompression function that reconstructs original data using Huffman tree and token stream.
+
+[ ] Exportable tree visualization for Huffman structure (optional for thesis appendix).
+
+[ ] Token stream annotation for debugging and educational display.
+
+⚡ Zstandard-Inspired Algorithm
+✅ Already Present
+LZ77-style match parsing
+
+Frequency-based entropy coding (FSE simulation)
+
+Tunable window size
+
+Frame-like structure with header and code map
+
+Compression speed and ratio metrics
+
+🔧 Suggested Additions
+[ ] Separate streams for literals, match lengths, and offsets, as Zstd does internally.
+
+[ ] Repeat offset caching to simulate Zstd’s offset reuse optimization.
+
+[ ] Improved FSE simulation using state tables or normalized frequency tables.
+
+[ ] Block type support (e.g., raw, RLE, compressed) for more realistic frame modeling.
+
+[ ] Frame header metadata (e.g., window size, dictionary ID, checksum flags).
+
+[ ] Decompression function that reads header, decodes FSE, and reconstructs original data.
+
+📊 Benchmarking & Thesis Integration
+[ ] Add hash validation after decompression to confirm integrity.
+
+[ ] Log compression time, memory usage, and speed per chunk for granular analysis.
+
+[ ] Enable CSV export of metrics for MATLAB or statistical analysis.
+
+[ ] Visualize token distribution and match frequency to support discussion of algorithm behavior.
+
+[ ] Include pseudocode and diagrams in manuscript to match implementation.

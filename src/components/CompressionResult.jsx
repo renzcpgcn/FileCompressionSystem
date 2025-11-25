@@ -4,15 +4,13 @@ import AlgorithmResult from "./AlgorithmResult";
 import BenchmarkSummary from "./BenchmarkSummary";
 import { Info } from "lucide-react";
 
-// Helper for compression quality (simple logic for now)
+
 function getCompressionQuality(stats, decompressionStats) {
-    // For now, base quality on ratio, speed, and memory usage
     let score = 0;
     if (stats.compressionRatio) score += stats.compressionRatio * 100;
     if (stats.compressionTime) score += 100 / stats.compressionTime;
     if (decompressionStats.decompressionTime) score += 100 / decompressionStats.decompressionTime;
     if (stats.memoryUsageBytes) score += 100 / stats.memoryUsageBytes;
-    // Normalize to a 0-100 scale
     let quality = Math.min(100, Math.max(0, score / 4));
     if (!isFinite(quality)) return 'N/A';
     if (quality > 80) { return 'Excellent'; }
@@ -30,7 +28,7 @@ const CompressionResult = ({
         originalSize: 1,
         compressedSize: 1,
         compressionRatio: 1,
-        compressionTime: 1,
+        compressionSpeed: 1,
         memoryUsageBytes: 1,
         hashMatch: null,
         compressionLevel: 1,
@@ -39,7 +37,7 @@ const CompressionResult = ({
         originalSize: 1,
         compressedSize: 1,
         compressionRatio: 1,
-        compressionTime: 1,
+        compressionSpeed: 1,
         memoryUsageBytes: 1,
         hashMatch: null,
         compressionLevel: 1,
@@ -50,8 +48,8 @@ const CompressionResult = ({
     onDecompress = () => {},
     onDownloadDecompressed = () => {},
 
-    brotliDecompressionStats = { decompressioTime: 0, decompressedHash: null, hashMatch: null},
-    zstdDecompressionStats = { decompressionTime: 0, decompressedHash: null, hashMatch: null},
+    brotliDecompressionStats = { decompressionSpeed: 0, decompressedHash: null, hashMatch: null, matchPercentage: null},
+    zstdDecompressionStats = { decompressionSpeed: 0, decompressedHash: null, hashMatch: null, matchPercentage: null},
     compressionLevel = 1,
     algorithm = "brotli",
     brotliPreviewUrl = "",
@@ -61,104 +59,79 @@ const CompressionResult = ({
     updateLogsWithDecompression = () => {},
 }) => {
 
+    // Helper to format file sizes
     const formatFileSize = (bytes) => {
-        if (bytes < 1024) return bytes + " bytes";
-        if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-        return (bytes / 1048576).toFixed(1) + " MB";
+        const units = ["B", "KB", "MB", "GB", "TB"];
+        let size = bytes;
+        let unitIndex = 0;
+
+        while (size >= 1000 && unitIndex < units.length - 1) {
+            size /= 1000;
+            unitIndex++;
+        }
+
+        return `${size.toFixed(1)} ${units[unitIndex]}`;
     };
 
-
+    const fileName = originalFile?.name || "Unnamed file";
+    
     return (
         <div>
             {originalFile ? (
                 parallelCompression ? (
-                    <Tabs defaultValue="side-by-side" className="w-full">
+                    <Tabs defaultValue={"logs"} className="w-full">
                         <TabsList>
-                            <TabsTrigger value="side-by-side">Side by side</TabsTrigger>
-                            {/* <TabsTrigger value="comparison">Comparison</TabsTrigger> */}
+                            {benchmarkMode !== "benchmark" && (
+                                <TabsTrigger value="side-by-side" title="hdahdha">Side by side</TabsTrigger>
+                            )}
                             <TabsTrigger value="logs">Logs</TabsTrigger>
                         </TabsList>
 
-                        <TabsContent value="side-by-side" className="result-container" data-orientation="horizontal">
-                            <div className="side-by-side-grid">
-                                <AlgorithmResult
-                                    title="Brotli"
-                                    originalSize={brotliStats.originalSize}
-                                    compressionRatio={brotliStats.compressionRatio}
-                                    compressedSize={brotliStats.compressedSize}
-                                    compressionTime={brotliStats.compressionTime}
-                                    memoryUsageBytes={brotliStats.memoryUsageBytes}
-                                    compressionLevel={brotliStats.compressionLevel}
-                                    onDownload={() => onDownload('brotli', 'brotli')}
-                                    onDecompress={() => onDecompress('brotli')}
-                                    onDownloadDecompressed={() => onDownloadDecompressed('brotli')}
-                                    decompressionSpeed={
-                                        brotliStats.compressedSize && brotliDecompressionStats.decompressionTime
-                                        ? (brotliStats.compressedSize / (1024 * 1024)) / brotliDecompressionStats.decompressionTime
-                                        : null
-                                    }
-                                    decompressedHash={brotliDecompressionStats.decompressedHash}    
-                                    hashMatch={brotliDecompressionStats.hashMatch}
-                                    showDecompressionSpeed={true}
-                                    parallelCompression={parallelCompression}
-                                    compressionLogs={compressionLogs}
-                                />
-                                
-                                <AlgorithmResult
-                                    title="Zstandard"
-                                    originalSize={zstdStats.originalSize}
-                                    compressionRatio={zstdStats.compressionRatio}
-                                    compressedSize={zstdStats.compressedSize}
-                                    compressionTime={zstdStats.compressionTime}
-                                    memoryUsageBytes={zstdStats.memoryUsageBytes}
-                                    compressionLevel={zstdStats.compressionLevel}
-                                    onDownload={() => onDownload('zstd', 'zstd')}
-                                    onDecompress={() => onDecompress('zstd')}
-                                    onDownloadDecompressed={() => onDownloadDecompressed('zstd')}
-                                    decompressionSpeed={
-                                        zstdStats.compressedSize && zstdDecompressionStats.decompressionTime
-                                        ? (zstdStats.compressedSize / (1024 * 1024)) / zstdDecompressionStats.decompressionTime
-                                        : null
-                                    }
-                                    decompressedHash={zstdDecompressionStats.decompressedHash}    
-                                    hashMatch={zstdDecompressionStats.hashMatch}
-                                    showDecompressionSpeed={true}
-                                    parallelCompression={parallelCompression}
-                                    compressionLogs={compressionLogs}
-                                />
-                            </div>
-
-                            {/* {parallelCompression && compressionLogs.length > 0 && (
-                                <div style={{ textAlign: "center", marginTop: 20, display: "flex", gap: 10, justifyContent: "center" }}>
-                                <button
-                                    onClick={() => handleDownloadLogs("json")}
-                                    style={{
-                                    padding: "10px 20px",
-                                    backgroundColor: "#2563eb",
-                                    color: "#fff",
-                                    border: "none",
-                                    borderRadius: 8,
-                                    cursor: "pointer",
-                                    }}
-                                >
-                                    Download Logs (JSON)
-                                </button>
-                                <button
-                                    onClick={() => handleDownloadLogs("csv")}
-                                    style={{
-                                    padding: "10px 20px",
-                                    backgroundColor: "#16a34a",
-                                    color: "#fff",
-                                    border: "none",
-                                    borderRadius: 8,
-                                    cursor: "pointer",
-                                    }}
-                                >
-                                    Download Logs (CSV)
-                                </button>
+                        {benchmarkMode !== "benchmark" && (
+                            <TabsContent value="side-by-side" className="result-container" data-orientation="horizontal">
+                                <div className="side-by-side-grid">
+                                    <AlgorithmResult
+                                        title="Brotli"
+                                        originalSize={brotliStats.originalSize}
+                                        compressionRatio={brotliStats.compressionRatio}
+                                        compressedSize={brotliStats.compressedSize}
+                                        compressionSpeed={brotliStats.compressionSpeed}
+                                        memoryUsageBytes={brotliStats.memoryUsageBytes}
+                                        compressionLevel={brotliStats.compressionLevel}
+                                        onDownload={() => onDownload('brotli', 'brotli')}
+                                        onDecompress={() => onDecompress('brotli')}
+                                        onDownloadDecompressed={() => onDownloadDecompressed('brotli')}
+                                        decompressionSpeed={brotliDecompressionStats.decompressionSpeed}
+                                        decompressedHash={brotliDecompressionStats.decompressedHash}    
+                                        hashMatch={brotliDecompressionStats.hashMatch}
+                                        matchPercentage={brotliDecompressionStats.matchPercentage}
+                                        showDecompressionSpeed={true}
+                                        parallelCompression={parallelCompression}
+                                        compressionLogs={compressionLogs}
+                                    />
+                                    
+                                    <AlgorithmResult
+                                        title="Zstandard"
+                                        originalSize={zstdStats.originalSize}
+                                        compressionRatio={zstdStats.compressionRatio}
+                                        compressedSize={zstdStats.compressedSize}
+                                        compressionSpeed={zstdStats.compressionSpeed}
+                                        memoryUsageBytes={zstdStats.memoryUsageBytes}
+                                        compressionLevel={zstdStats.compressionLevel}
+                                        onDownload={() => onDownload('zstd', 'zstd')}
+                                        onDecompress={() => onDecompress('zstd')}
+                                        onDownloadDecompressed={() => onDownloadDecompressed('zstd')}
+                                        decompressionSpeed={zstdDecompressionStats.decompressionSpeed}
+                                        decompressedHash={zstdDecompressionStats.decompressedHash}    
+                                        hashMatch={zstdDecompressionStats.hashMatch}
+                                        matchPercentage={zstdDecompressionStats.matchPercentage}
+                                        showDecompressionSpeed={true}
+                                        parallelCompression={parallelCompression}
+                                        compressionLogs={compressionLogs}
+                                    />
                                 </div>
-                            )} */}
-                        </TabsContent>
+                            </TabsContent>
+                        )}
 
                         <TabsContent value="comparison">
                             <div className="comparison-table-container">
@@ -179,13 +152,13 @@ const CompressionResult = ({
                                         </tr>
                                         <tr>
                                             <td className="p-2 font-medium">Compression Speed</td>
-                                            <td className="p-2">{brotliStats.compressionTime ? brotliStats.compressionTime.toFixed(2) + 's' : 'N/A'}</td>
-                                            <td className="p-2">{zstdStats.compressionTime ? zstdStats.compressionTime.toFixed(2) + 's' : 'N/A'}</td>
+                                            <td className="p-2">{brotliStats.compressionSpeed ? brotliStats.compressionSpeed.toFixed(2) + 'MB/s' : 'N/A'}</td>
+                                            <td className="p-2">{zstdStats.compressionSpeed ? zstdStats.compressionSpeed.toFixed(2) + 'MB/s' : 'N/A'}</td>
                                         </tr>
                                         <tr>
                                             <td className="p-2 font-medium">Decompression Speed</td>
-                                            <td className="p-2">{brotliDecompressionStats.decompressionTime ? brotliDecompressionStats.decompressionTime.toFixed(2) + 's' : 'N/A'}</td>
-                                            <td className="p-2">{zstdDecompressionStats.decompressionTime ? zstdDecompressionStats.decompressionTime.toFixed(2) + 's' : 'N/A'}</td>
+                                            <td className="p-2">{brotliDecompressionStats.decompressionSpeed ? brotliDecompressionStats.decompressionSpeed.toFixed(2) + 'MB/s' : 'N/A'}</td>
+                                            <td className="p-2">{zstdDecompressionStats.decompressionSpeed ? zstdDecompressionStats.decompressionSpeed.toFixed(2) + 'MB/s' : 'N/A'}</td>
                                         </tr>
                                         <tr>
                                             <td className="p-2 font-medium">Memory Usage</td>
@@ -203,7 +176,9 @@ const CompressionResult = ({
                         </TabsContent>
 
                         <TabsContent value="logs">
+                            
                             {benchmarkMode === "quick" ? (
+                                
                                 <table className="compression-log-table">
                                     <thead>
                                         <tr>
@@ -215,7 +190,8 @@ const CompressionResult = ({
                                             <th>Compression Speed (s)</th>
                                             <th>Memory (bytes)</th>
                                             <th>Decompression Speed (s)</th>
-                                            <th>Hash Match</th>
+                                            {/* <th>Hash Match</th> */}
+                                            <th>Decompressed File Match Percentage</th>
                                             <th>Compressed File</th>
                                             <th>Decompressed File</th>
                                         </tr>
@@ -228,11 +204,13 @@ const CompressionResult = ({
                                             <td>{formatFileSize(log.originalSize)}</td>
                                             <td>{formatFileSize(log.compressedSize)}</td>
                                             <td>{log.compressionRatio.toFixed(3)}</td>
-                                            <td>{(log.compressionTime / 1000).toFixed(2)}</td>
+                                            <td>{log.compressionSpeed.toFixed(2)}</td>
                                             <td>{log.memoryUsageBytes}</td>
-                                            <td>{(log.decompressionTime / 1000).toFixed(2)}</td>
+                                            <td>{log.decompressionSpeed ? log.decompressionSpeed.toFixed(2) : "N/A"}</td>
+                                            {/* <td>{log.decompressionSpeed.toFixed(2)}</td> */}
                                             {/* <td>{log.hashMatch ? "✅" : "❌"}</td> */}
-                                            <td>{log.hashMatch === true ? "✅" : log.hashMatch === false ? "❌" : "⏳"}</td>
+                                            {/* <td>{log.hashMatch === true ? "✅" : log.hashMatch === false ? "❌" : "⏳"}</td> */}
+                                            <td>{log.matchPercentage}%</td>
                                             <td><a href={log.downloadUrl} download>Download</a></td>
                                             <td><a href={log.decompressedOutput} download>Download</a></td>
                                         </tr>
@@ -240,7 +218,7 @@ const CompressionResult = ({
                                     </tbody>
                                 </table> 
                             ) : (
-                              <BenchmarkSummary logs={compressionLogs} />  
+                              <BenchmarkSummary originalFile={originalFile} fileName={fileName} logs={compressionLogs} />  
                             )}
                                 
                                 <div className="buttons" style={{justifyContent: 'center', marginTop: 20}}>
@@ -255,28 +233,12 @@ const CompressionResult = ({
                                 <div style={{ textAlign: "center", marginTop: 20, display: "flex", gap: 10, justifyContent: "center" }}>
                                 <button className="json-btn"
                                     onClick={() => handleDownloadLogs("json")}
-                                    // style={{
-                                    // padding: "10px 20px",
-                                    // backgroundColor: "#2563eb",
-                                    // color: "#fff",
-                                    // border: "none",
-                                    // borderRadius: 8,
-                                    // cursor: "pointer",
-                                    // }}
                                 >
                                     Download Logs (JSON)
                                 </button>
                                 <button
                                     className="csv-btn"
                                     onClick={() => handleDownloadLogs("csv")}
-                                    // style={{
-                                    // padding: "10px 20px",
-                                    // backgroundColor: "#16a34a",
-                                    // color: "#fff",
-                                    // border: "none",
-                                    // borderRadius: 8,
-                                    // cursor: "pointer",
-                                    // }}
                                 >
                                     Download Logs (CSV)
                                 </button>
@@ -292,19 +254,16 @@ const CompressionResult = ({
                                 originalSize={brotliStats.originalSize}
                                 compressionRatio={brotliStats.compressionRatio}
                                 compressedSize={brotliStats.compressedSize}
-                                compressionTime={brotliStats.compressionTime}
+                                compressionSpeed={brotliStats.compressionSpeed}
                                 memoryUsageBytes={brotliStats.memoryUsageBytes}
                                 compressionLevel={brotliLevel}
                                 onDownload={() => onDownload('brotli', 'brotli')}
                                 onDecompress={() => onDecompress('brotli')}
                                 onDownloadDecompressed={() => onDownloadDecompressed('brotli')}
-                                decompressionSpeed={
-                                    brotliStats.compressedSize && brotliDecompressionStats.decompressionTime
-                                    ? (brotliStats.compressedSize / (1024 * 1024)) / brotliDecompressionStats.decompressionTime
-                                    : null
-                                }
+                                decompressionSpeed={brotliDecompressionStats.decompressionSpeed}
                                 decompressedHash={brotliDecompressionStats.decompressedHash}    
                                 hashMatch={brotliDecompressionStats.hashMatch}
+                                mathhPercentage={brotliDecompressionStats.matchPercentage}
                                 showDecompressionSpeed={true}
                             />
                         ) : (
@@ -319,13 +278,10 @@ const CompressionResult = ({
                                 onDownload={() => onDownload('zstd', 'zstd')}
                                 onDecompress={() => onDecompress('zstd')}
                                 onDownloadDecompressed={() => onDownloadDecompressed('zstd')}
-                                decompressionSpeed={
-                                    zstdStats.compressedSize && zstdDecompressionStats.decompressionTime
-                                    ? (zstdStats.compressedSize / (1024 * 1024)) / zstdDecompressionStats.decompressionTime
-                                    : null
-                                }
+                                decompressionSpeed={zstdDecompressionStats.decompressionSpeed}
                                 decompressedHash={zstdDecompressionStats.decompressedHash}    
                                 hashMatch={zstdDecompressionStats.hashMatch}
+                                matchPercentage={zstdDecompressionStats.matchPercentage}
                                 showDecompressionSpeed={true}
                             />
                         )}

@@ -9,7 +9,7 @@ const HomePage = () => {
         <div className="homepage-container">
             {/* div for upper section */}
             <div className="intro-section">
-                <h1>File Compression System</h1>
+                <h1>Data Compression System</h1>
                 <p>Compress your files using Brotli and Zstandard compression algorithm.</p>
                 <Link to="/compress" className="button">
                     <button className="button">
@@ -31,12 +31,24 @@ const HomePage = () => {
                             <div className="icon">
                                 <FileArchive/>
                             </div>
+                            <p className="paragraph">This system implements custom versions of two industry-standard compression algorithms:</p>
                             <h3 className="h3">Brotli Compression</h3>
                             <p className="paragraph">Utilize Google's Brotli compression algorithm.
+                                <li>
+                                    Based on <a href="https://www.rfc-editor.org/rfc/rfc7932">RFC 7932</a> by IETF. 
+                                    Our implementation uses Huffman coding and a simplified static dictionary to simulate Brotli’s core logic.
+                                </li>
                             </p>
                             <h3 className="h3">ZStandard Compression</h3>
                             <p className="paragraph">
                                 Leverage Zstandard’s cutting-edge compression algorithm.
+                                <li>
+                                    Based on <a href="https://www.rfc-editor.org/rfc/rfc8878.pdf">RFC 8878</a>. 
+                                    Our version applies windowed match searching and Huffman encoding to replicate Zstandard’s compression behavior.
+                                </li>
+                            </p>
+                            <p className="paragraph">
+                            While our system does not replicate the full RFC bitstream formats, it adheres to the algorithmic principles outlined in these standards for educational and benchmarking purposes.
                             </p>
                         </div>
 

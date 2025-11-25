@@ -69,3 +69,51 @@ export function serializeTree(node, arr = []) {
   }
   return arr;
 }
+
+// additional utility for LZ77 matching (used in Brotli-like compressor)
+export function findLZ77Matches(dataStr, windowSize = 128) {
+  const tokens = [];
+  let pos = 0;
+  while (pos < dataStr.length) {
+    let match = null;
+    for (let i = Math.max(0, pos - windowSize); i < pos; i++) {
+      let length = 0;
+      while (
+        pos + length < dataStr.length &&
+        dataStr[i + length] === dataStr[pos + length]
+      ) {
+        length++;
+      }
+      if (length >= 3 && (!match || length > match.length)) {
+        match = { offset: pos - i, length };
+      }
+    }
+    if (match) {
+      tokens.push(`M:${match.length}:${match.offset}`);
+      pos += match.length;
+    } else {
+      tokens.push(`L:${dataStr[pos]}`);
+      pos++;
+    }
+  }
+  return tokens;
+}
+
+
+export function encodeFSE(tokens) {
+  const freqMap = new Map();
+  for (const token of tokens) {
+    freqMap.set(token, (freqMap.get(token) || 0) + 1);
+  }
+
+  const sorted = [...freqMap.entries()].sort((a, b) => b[1] - a[1]);
+  const codeMap = new Map();
+  sorted.forEach(([token], i) => {
+    codeMap.set(token, i.toString(2).padStart(3, '0')); // simulate short binary codes
+  });
+
+  const bitStr = tokens.map(t => codeMap.get(t)).join("");
+  const compressedData = bitStringToUint8Array(bitStr);
+
+  return { compressedData, codeMap };
+}
